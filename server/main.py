@@ -51,15 +51,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS - allow only localhost origins for security
+# CORS - allow all origins for cloud environment access
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",      # Vite dev server
-        "http://127.0.0.1:5173",
-        "http://localhost:8888",      # Production
-        "http://127.0.0.1:8888",
-    ],
+    allow_origins=["*"],  # Allow all origins for cloud env
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -70,16 +65,17 @@ app.add_middleware(
 # Security Middleware
 # ============================================================================
 
-@app.middleware("http")
-async def require_localhost(request: Request, call_next):
-    """Only allow requests from localhost."""
-    client_host = request.client.host if request.client else None
-
-    # Allow localhost connections
-    if client_host not in ("127.0.0.1", "::1", "localhost", None):
-        raise HTTPException(status_code=403, detail="Localhost access only")
-
-    return await call_next(request)
+# Localhost middleware disabled for cloud environment access
+# @app.middleware("http")
+# async def require_localhost(request: Request, call_next):
+#     """Only allow requests from localhost."""
+#     client_host = request.client.host if request.client else None
+#
+#     # Allow localhost connections
+#     if client_host not in ("127.0.0.1", "::1", "localhost", None):
+#         raise HTTPException(status_code=403, detail="Localhost access only")
+#
+#     return await call_next(request)
 
 
 # ============================================================================
